@@ -16,12 +16,21 @@
 // Exits 1 when any check fails. The report is OUT_DIR/report.md.
 
 import { chromium } from 'playwright-core';
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const config = JSON.parse(readFileSync(join(here, 'browser.config.json'), 'utf8'));
+// tests/Browser/seed.php may add pages whose address it only learns while
+// seeding (a random slug, say). Its lists are appended to the config's.
+const seeded = join(process.cwd(), 'storage', 'app', 'browser-pass.json');
+if (existsSync(seeded)) {
+    const extra = JSON.parse(readFileSync(seeded, 'utf8'));
+    for (const key of ['guestPaths', 'startPaths', 'errorForms', 'keyScreens']) {
+        if (extra[key]) config[key] = [...(config[key] || []), ...extra[key]];
+    }
+}
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const OUT = process.env.OUT_DIR || join(process.cwd(), 'browser-report');
 const MOBILE = { width: 360, height: 800 };
@@ -32,6 +41,8 @@ const maxPages = config.maxPages || 40;
 for (const dir of ['360', '1280', 'key']) mkdirSync(join(OUT, 'screenshots', dir), { recursive: true });
 
 const results = []; // { phase, path, problems: [], focusCount, controlCount }
+let workspace = null; // the signed-in user's workspace address, for {ws} in config paths
+const resolve = (path) => path.replace('{ws}', workspace ?? '{ws}');
 const shotNames = new Map(); // path -> file stem
 
 function slug(path) {
@@ -211,7 +222,7 @@ async function links(page) {
     return out;
 }
 
-async function visit(page, phase, path, queue, seen) {
+async function visit(page, phase, path, queue, seen, only = null) {
     const problems = [];
     const response = await page.goto(BASE + path, { waitUntil: 'networkidle' });
     const finalPath = new URL(page.url()).pathname;
@@ -232,20 +243,23 @@ async function visit(page, phase, path, queue, seen) {
 
     if (queue) {
         await page.goto(BASE + finalPath, { waitUntil: 'networkidle' });
-        for (const p of await links(page)) if (!seen.has(p) && !queue.includes(p)) queue.push(p);
+        for (const p of await links(page)) {
+            if (only && !only.some((re) => re.test(p))) continue;
+            if (!seen.has(p) && !queue.includes(p)) queue.push(p);
+        }
     }
 }
 
 // Fills the fields with the keyboard and sends the form with Enter.
 async function errorForm(page, form) {
     const problems = [];
-    await page.goto(BASE + form.path, { waitUntil: 'networkidle' });
+    await page.goto(BASE + resolve(form.path), { waitUntil: 'networkidle' });
     if (form.removeRequired) {
         // Let the server, not the browser, reject the input, so its messages are checked.
         await page.evaluate(() => document.querySelectorAll('[required], [minlength], [maxlength], [pattern]').forEach((el) => {
             ['required', 'minlength', 'maxlength', 'pattern'].forEach((a) => el.removeAttribute(a));
         }));
-        await page.evaluate(() => document.querySelectorAll('input[type="email"]').forEach((el) => { el.type = 'text'; }));
+        await page.evaluate(() => document.querySelectorAll('form').forEach((form) => { form.noValidate = true; }));
     }
     const entries = Object.entries(form.fields);
     for (const [selector, value] of entries) {
@@ -254,6 +268,14 @@ async function errorForm(page, form) {
         await page.keyboard.press('Delete');
         if (value) await page.keyboard.type(value);
     }
+    // Move to the form's own submit button and press Enter, as a keyboard user
+    // would (Enter in a textarea only adds a line).
+    const lastSelector = entries[entries.length - 1][0];
+    await page.evaluate((sel) => {
+        const form = document.querySelector(sel).form;
+        const button = [...form.elements].find((el) => el.matches('button:not([type]), button[type="submit"], input[type="submit"]'));
+        button.focus();
+    }, lastSelector);
     await submitWithEnter(page);
     const path = new URL(page.url()).pathname;
 
@@ -273,7 +295,9 @@ async function errorForm(page, form) {
             });
         };
         for (const input of document.querySelectorAll('[aria-invalid="true"]')) {
-            const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            // A choice group may describe its options on the fieldset around them.
+            const describedBy = input.getAttribute('aria-describedby') || input.closest('fieldset')?.getAttribute('aria-describedby') || '';
+            const ids = describedBy.split(/\s+/).filter(Boolean);
             const msg = ids.map((id) => document.getElementById(id)).find((el) => el && el.innerText.trim());
             if (!msg) found.push({ text: `${input.name || input.id} is marked invalid but no message is tied to it`, visible: false, inView: true, clipped: false, field: input.id });
             else add(msg, input.id || input.name);
@@ -312,6 +336,9 @@ async function signIn(page) {
     await page.keyboard.type(config.login.password);
     await submitWithEnter(page);
     if (new URL(page.url()).pathname === '/login') throw new Error('Keyboard sign-in failed');
+    if (!new URL(page.url()).pathname.startsWith('/w/')) await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' });
+    workspace = new URL(page.url()).pathname.match(/^\/w\/([^/]+)/)?.[1]
+        ?? (await links(page)).map((p) => p.match(/^\/w\/([^/]+)/)?.[1]).find(Boolean) ?? null;
 }
 
 const browser = await launch();
@@ -320,7 +347,13 @@ try {
     const guestContext = await browser.newContext({ viewport: MOBILE });
     const guest = await guestContext.newPage();
     const guestSeen = new Set();
-    for (const p of config.guestPaths || ['/']) await visit(guest, 'guest', p, null, guestSeen);
+    // Guests follow links only into the areas listed in guestCrawl (public boards, say).
+    const guestQueue = [...(config.guestPaths || ['/'])];
+    const guestOnly = config.guestCrawl ? config.guestCrawl.map((p) => new RegExp(p)) : null;
+    while (guestQueue.length && guestSeen.size < maxPages) {
+        const p = guestQueue.shift();
+        if (!guestSeen.has(p)) await visit(guest, 'guest', p, guestOnly ? guestQueue : null, guestSeen, guestOnly);
+    }
     for (const form of (config.errorForms || []).filter((f) => !f.signedIn)) await errorForm(guest, form);
     await guestContext.close();
 
@@ -329,7 +362,7 @@ try {
     const page = await context.newPage();
     for (const form of (config.errorForms || []).filter((f) => f.beforeSignIn)) await errorForm(page, form);
     await signIn(page);
-    const queue = [...(config.startPaths || ['/dashboard'])];
+    const queue = (config.startPaths || ['/dashboard']).map(resolve);
     const seen = new Set();
     while (queue.length && seen.size < maxPages) {
         const p = queue.shift();
