@@ -6,6 +6,10 @@
 *.md diff=markdown
 *.php diff=php
 
+# Kept out of `git archive`, which the release script uses for the install ZIP.
 /.github export-ignore
-CHANGELOG.md export-ignore
-.styleci.yml export-ignore
+/tests export-ignore
+/scripts export-ignore
+/phpunit.xml export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
