@@ -74,13 +74,12 @@ class MembershipTest extends TestCase
 
         $workspace->memberships()->where('user_id', $manager->id)->update(['revoked_at' => now()]);
 
-        // The next Livewire request fails while hydrating, before any action runs.
-        try {
-            $screen->set('name', 'Hijacked')->call('save');
-            $this->fail('The removed member was still able to act.');
-        } catch (\Throwable $e) {
-            $this->assertStringNotContainsString('still able', $e->getMessage());
-        }
+        // The next Livewire request, carrying both the change and the save, is
+        // refused as not found while hydrating, before any action runs.
+        $screen->update(
+            calls: [['method' => 'save', 'params' => [], 'path' => '']],
+            updates: ['name' => 'Hijacked'],
+        )->assertNotFound();
         $this->assertNotSame('Hijacked', $workspace->fresh()->name);
 
         // The full page and an export are refused as well.
