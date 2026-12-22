@@ -40,7 +40,9 @@ echo "Installing production dependencies"
 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
 composer check-platform-reqs --no-dev
 
-# Nothing machine-specific or secret goes in the package.
+# Nothing machine-specific or secret goes in the package. Source installs
+# (a fallback when dist downloads fail) leave version history in vendor/.
+find vendor -type d -name .git -prune -exec rm -rf -- {} +
 rm -f -- .env database/database.sqlite bootstrap/cache/*.php
 find storage -type f ! -name .gitignore -delete
 test -f public/build/manifest.json

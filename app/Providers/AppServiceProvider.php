@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Before setup there is no APP_KEY. A temporary private key signs the
         // installer session only; setup writes the real key.
-        if (empty(config('app.key')) && ! Installation::flagExists() && ! $this->app->runningUnitTests()) {
+        if (empty(config('app.key')) && ! Installation::flagExists() && ! $this->app->runningInConsole()) {
             config(['app.key' => Installation::temporaryKey()]);
         }
     }
