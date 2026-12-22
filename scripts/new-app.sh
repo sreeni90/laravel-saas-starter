@@ -42,6 +42,19 @@ $env = preg_replace("/^DB_DATABASE=.*$/m", "DB_DATABASE=".str_replace("-", "_", 
 file_put_contents(".env.example", $env);
 ' "$APP_NAME" "$SLUG"
 
+# Point links at the new repository and retitle the README.
+grep -rlF 'sreeni90/laravel-saas-starter' README.md SECURITY.md CONTRIBUTING.md docs .github composer.json 2>/dev/null \
+    | xargs -r sed -i "s#sreeni90/laravel-saas-starter#sreeni90/$SLUG#g"
+sed -i "1s/.*/# $APP_NAME/" README.md
+sed -i "2a\\
+Built on the shared Laravel SaaS Starter $STARTER_VERSION. Replace this README with the product's own purpose, screenshot and demo before the first release.\\
+" README.md
+
+# The package name is part of composer.lock's content hash.
+if command -v composer > /dev/null; then
+    composer update --lock --no-install --no-scripts --no-interaction --quiet || echo "Run 'composer update --lock' to refresh composer.lock." >&2
+fi
+
 printf '%s\n' "$STARTER_VERSION" > STARTER_VERSION
 printf 'Generated from laravel-saas-starter %s (%s) on %s.\n' "$STARTER_VERSION" "$STARTER_COMMIT" "$(date -u +%Y-%m-%d)" > .starter-origin
 
