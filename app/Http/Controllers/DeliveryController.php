@@ -12,10 +12,9 @@ class DeliveryController extends Controller
     /** A permission-checked manual retry, for hosts without cron. */
     public function retry(CurrentWorkspace $current, string $delivery): RedirectResponse
     {
-        $this->authorize('retryDelivery', $current->workspace);
-
         $record = $current->workspace->deliveries()->whereKey($delivery)
             ->whereIn('state', [Delivery::PENDING, Delivery::FAILED])->firstOrFail();
+        $this->authorize('retryDelivery', $current->workspace);
 
         $record->forceFill(['next_try_at' => now()])->save();
         $state = Outbox::attempt($record);

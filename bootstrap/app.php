@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [EnsureInstalled::class, SecurityHeaders::class]);
+        $middleware->web(prepend: [EnsureInstalled::class], append: [SecurityHeaders::class]);
         $middleware->alias([
             'workspace' => ResolveWorkspace::class,
             'operator' => EnsureOperator::class,

@@ -24,7 +24,7 @@ class Backup
 
     public static function tables(?string $connection = null): array
     {
-        $tables = Schema::connection($connection)->getTableListing(schemaQualified: false);
+        $tables = DatabaseTables::of($connection);
         $tables = array_values(array_diff($tables, self::SKIP_TABLES));
         sort($tables);
 
@@ -108,7 +108,7 @@ class Backup
         }
 
         $connection ??= config('database.default');
-        foreach (array_diff(Schema::connection($connection)->getTableListing(schemaQualified: false), self::SKIP_TABLES) as $table) {
+        foreach (array_diff(DatabaseTables::of($connection), self::SKIP_TABLES) as $table) {
             if (DB::connection($connection)->table($table)->exists()) {
                 throw new RuntimeException("The target database is not empty (table $table has rows). Restore into an empty database.");
             }

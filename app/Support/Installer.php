@@ -131,7 +131,7 @@ class Installer
 
     private function assertEmptyOrResumable(string $fingerprint): void
     {
-        $tables = Schema::connection(self::CONNECTION)->getTableListing(schemaQualified: false);
+        $tables = DatabaseTables::of(self::CONNECTION);
 
         if ($tables === []) {
             return;

@@ -38,18 +38,18 @@
                     @foreach ($links as [$label, $href, $active])
                         <a href="{{ $href }}" class="rounded px-3 py-3 {{ $active ? 'bg-zinc-100 font-semibold dark:bg-zinc-700' : '' }}" @if ($active) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
-                    <a href="{{ route('profile.edit') }}" class="rounded px-3 py-3">Profile</a>
+                    <a href="{{ route('profile.edit') }}" class="rounded px-3 py-3" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                     @if ($user?->is_operator)
-                        <a href="{{ route('operator.show') }}" class="rounded px-3 py-3">Installation</a>
+                        <a href="{{ route('operator.show') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.*')) aria-current="page" @endif>Installation</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full rounded px-3 py-3 text-left">Sign out</button></form>
                 </nav>
             </details>
 
             <nav aria-label="Account" class="hidden items-center gap-4 text-sm sm:flex">
-                <a href="{{ route('profile.edit') }}" class="hover:underline">Profile</a>
+                <a href="{{ route('profile.edit') }}" class="hover:underline" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                 @if ($user?->is_operator)
-                    <a href="{{ route('operator.show') }}" class="hover:underline">Installation</a>
+                    <a href="{{ route('operator.show') }}" class="hover:underline" @if (request()->routeIs('operator.*')) aria-current="page" @endif>Installation</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="hover:underline">Sign out</button></form>
             </nav>
