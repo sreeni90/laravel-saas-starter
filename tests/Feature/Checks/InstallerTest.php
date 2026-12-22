@@ -3,6 +3,7 @@
 namespace Tests\Feature\Checks;
 
 use App\Models\Setting;
+use App\Support\DatabaseTables;
 use App\Support\Installation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -144,7 +145,7 @@ class InstallerTest extends TestCase
         $this->writeSecret();
         $this->post('/install/unlock', ['secret' => $this->secret]);
         $this->post('/install', $form)->assertSessionHasErrors('db_database');
-        $this->assertSame(['unrelated'], \App\Support\DatabaseTables::of('install_reset'));
+        $this->assertSame(['unrelated'], DatabaseTables::of('install_reset'));
         $this->assertFileDoesNotExist(config('starter.paths.env'));
         Schema::connection('install_reset')->drop('unrelated');
 

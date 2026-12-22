@@ -7,6 +7,7 @@ use App\Livewire\Workspace\Members;
 use App\Livewire\Workspace\Settings;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -105,7 +106,7 @@ class MembershipTest extends TestCase
         $theirs = Workspace::factory()->create();
         $manager = $this->memberOf($mine, Role::Manager);
 
-        $this->expectException(\Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException::class);
+        $this->expectException(CannotUpdateLockedPropertyException::class);
         Livewire::actingAs($manager)->test(Settings::class, ['workspaceId' => $mine->id])->set('workspaceId', $theirs->id);
     }
 

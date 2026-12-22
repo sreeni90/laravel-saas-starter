@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\Schema;
 class Installation
 {
     public const INSTALLED = 'installed';
+
     public const NOT_INSTALLED = 'not_installed';
+
     public const UNKNOWN = 'unknown';
 
     private static ?string $memo = null;

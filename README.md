@@ -1,58 +1,54 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel SaaS Starter
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A shared, self-hosted starting point for small Laravel SaaS applications. It provides accounts, workspaces with roles, invitations, private file uploads, an email outbox, a browser installer and portable backups, and it runs on ordinary shared hosting.
 
-## About Laravel
+Ten independent applications are planned on top of it (LinkBio, ShortLink, FormKit, FeedBoard, DocSpace, TaskFlow, ClientDesk, InvoiceKit, SupportDesk and BookSlot). Each is generated from this starter as its own repository.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Status: **0.1.0, not yet released.** Names and the support matrix are provisional until the release checks pass on real hosts.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What you get
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Accounts:** registration modes (open, invite-only, closed), email verification, throttled sign-in, password reset and password confirmation.
+- **Workspaces:** members, managers and an owner; invitations accepted once with the matching verified address; removal that takes effect on the next click; ownership transfer and deletion behind password confirmation.
+- **Isolation:** every workspace route and Livewire action re-checks the active membership; records from other workspaces return 404.
+- **Private files:** content-checked uploads stored under random names outside the web root, downloaded only through a policy check.
+- **Email outbox:** saved work never depends on email. Failed emails stay visible and are retried by cron or by hand.
+- **Installer:** a browser installer gated by a one-time secret file, with read-only server checks, a resumable journal and a permanent close.
+- **Backups:** `starter:backup` and `starter:restore` produce and verify portable, optionally encrypted ZIPs without `mysqldump`.
+- **Interface:** Blade, Livewire and Tailwind; mobile menu, dark theme, keyboard-friendly forms with labelled fields.
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Component | Supported targets |
+| --- | --- |
+| PHP | 8.3 and 8.4 (web and CLI) |
+| Laravel | 13.48 (security fixes until March 17, 2028) |
+| Database | MySQL 8.4 or MariaDB 10.11, InnoDB, utf8mb4 |
+| Services | SMTP recommended, cron optional. No Redis, queue worker, daemon or Docker. |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Tested in development on PHP 8.3 with MariaDB 10.11, MySQL 8.0 and SQLite. MySQL 8.4 and PHP 8.4 are covered by CI. See [docs/CHECKS.md](docs/CHECKS.md).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Quick start for developers
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install && npm ci && npm run build
+cp .env.example .env && php artisan key:generate
+# set DB_* in .env
+php artisan migrate
+php artisan starter:install
+php artisan serve
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Documentation
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- [Install](docs/INSTALL.md): release ZIP with the browser installer, or a source checkout
+- [Hosting](docs/HOSTING.md): host checklist, cron, troubleshooting
+- [Upgrade](docs/UPGRADE.md) and [Backup and recovery](docs/RECOVERY.md)
+- [Architecture](docs/ARCHITECTURE.md) and [Generating an application](docs/GENERATING-AN-APP.md)
+- [Shared checks](docs/CHECKS.md) and the [release checklist](docs/release-checklist.md)
+- [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Changelog](CHANGELOG.md)
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -114,7 +115,7 @@ class Backup
             }
         }
 
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--database' => $connection, '--force' => true]);
+        Artisan::call('migrate', ['--database' => $connection, '--force' => true]);
 
         $db = DB::connection($connection);
         $known = $db->table('migrations')->pluck('migration')->all();

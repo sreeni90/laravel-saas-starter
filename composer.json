@@ -1,10 +1,22 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "sreeni90/laravel-saas-starter",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Shared starter for self-hosted Laravel SaaS apps: workspaces, roles, invitations, private files, an email outbox, a browser installer and portable backups.",
+    "keywords": [
+        "laravel",
+        "livewire",
+        "saas",
+        "self-hosted",
+        "starter",
+        "multi-tenant"
+    ],
+    "homepage": "https://github.com/sreeni90/laravel-saas-starter",
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/sreeni90/laravel-saas-starter/issues",
+        "security": "https://github.com/sreeni90/laravel-saas-starter/security/policy"
+    },
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.48",
@@ -38,7 +50,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "npm install --ignore-scripts",
+            "npm ci --ignore-scripts",
             "npm run build"
         ],
         "dev": [
@@ -55,14 +67,6 @@
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-        ],
-        "post-root-package-install": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-        ],
-        "post-create-project-cmd": [
-            "@php artisan key:generate --ansi",
-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-            "@php artisan migrate --graceful --ansi"
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"

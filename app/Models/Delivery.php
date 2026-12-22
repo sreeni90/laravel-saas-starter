@@ -12,9 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Delivery extends Model
 {
     public const PENDING = 'pending';
+
     public const SENDING = 'sending';
+
     public const SENT = 'sent';
+
     public const FAILED = 'failed';
+
     public const CANCELLED = 'cancelled';
 
     protected $guarded = ['id'];

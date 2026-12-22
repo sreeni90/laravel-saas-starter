@@ -67,6 +67,10 @@ class OperatorController extends Controller
         $delivery = Outbox::record(null, 'smtp_test:'.$user->getKey().':'.now()->format('YmdHisv'), $user->email, 'smtp_test');
         $state = Outbox::attempt($delivery);
 
+        if ($state === Delivery::SENT && config('mail.default') === 'log') {
+            return back()->with('status', 'Mail is set to write to the log file, so nothing was delivered. Configure SMTP in the private configuration file to send real email.')->setStatusCode(303);
+        }
+
         if ($state === Delivery::SENT) {
             $this->settings->set('mail_verified_at', now()->toIso8601String());
 

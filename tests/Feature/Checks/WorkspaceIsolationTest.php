@@ -3,14 +3,17 @@
 namespace Tests\Feature\Checks;
 
 use App\Enums\Role;
+use App\Livewire\Workspace\Settings;
 use App\Models\ActivityLog;
 use App\Models\Attachment;
 use App\Models\Delivery;
+use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -77,13 +80,13 @@ class WorkspaceIsolationTest extends TestCase
         $theirs = Workspace::factory()->create();
         $me = $this->memberOf($mine, Role::Manager);
 
-        \Livewire\Livewire::actingAs($me)->test(\App\Livewire\Workspace\Settings::class, ['workspaceId' => $theirs->id])->assertNotFound();
+        Livewire::actingAs($me)->test(Settings::class, ['workspaceId' => $theirs->id])->assertNotFound();
     }
 
     public function test_operators_get_no_implicit_workspace_access(): void
     {
         $workspace = Workspace::factory()->create();
-        $operator = \App\Models\User::factory()->create();
+        $operator = User::factory()->create();
         $operator->forceFill(['is_operator' => true])->save();
 
         $this->actingAs($operator)->get(route('workspaces.show', $workspace->slug))->assertNotFound();

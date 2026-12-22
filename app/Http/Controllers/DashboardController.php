@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,6 +21,6 @@ class DashboardController extends Controller
             return redirect()->route('workspaces.show', $target->slug);
         }
 
-        return view('dashboard.empty', ['canCreate' => $request->user()->can('create', \App\Models\Workspace::class)]);
+        return view('dashboard.empty', ['canCreate' => $request->user()->can('create', Workspace::class)]);
     }
 }

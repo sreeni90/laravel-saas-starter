@@ -49,6 +49,13 @@ class OperatorTest extends TestCase
         $this->assertDatabaseHas('deliveries', ['kind' => 'smtp_test', 'state' => 'failed']);
     }
 
+    public function test_log_mailer_does_not_count_as_working_email(): void
+    {
+        config(['mail.default' => 'log']);
+        $this->actingAs($this->operator())->post('/operator/test-mail')->assertSessionHas('status');
+        $this->assertNull(app(Settings::class)->get('mail_verified_at'));
+    }
+
     public function test_operator_page_shows_versions(): void
     {
         $this->actingAs($this->operator())->get('/operator')->assertOk()
