@@ -75,35 +75,43 @@
     "keyScreens": [
         {
             "name": "home",
-            "match": "^/$"
+            "match": "^/$",
+            "label": "Home page"
         },
         {
             "name": "sign-in",
-            "match": "^/login$"
+            "match": "^/login$",
+            "label": "Sign in"
         },
         {
             "name": "sign-in-error",
-            "match": "^/login-error$"
+            "match": "^/login-error$",
+            "label": "Sign in with a wrong password"
         },
         {
             "name": "workspace-overview",
-            "match": "^/w/[^/]+$"
+            "match": "^/w/[^/]+$",
+            "label": "Workspace overview"
         },
         {
             "name": "members",
-            "match": "^/w/[^/]+/members$"
+            "match": "^/w/[^/]+/members$",
+            "label": "Members"
         },
         {
             "name": "files",
-            "match": "^/w/[^/]+/files$"
+            "match": "^/w/[^/]+/files$",
+            "label": "Files"
         },
         {
             "name": "settings",
-            "match": "^/w/[^/]+/settings$"
+            "match": "^/w/[^/]+/settings$",
+            "label": "Workspace settings"
         },
         {
             "name": "installation",
-            "match": "^/operator$"
+            "match": "^/operator$",
+            "label": "Installation (operator)"
         }
     ]
 }

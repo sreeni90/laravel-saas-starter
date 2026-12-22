@@ -16,9 +16,16 @@ All notable changes are listed here by version. The starter version is in `START
 - Browser installer gated by a one-time setup secret, with read-only preflight, atomic private configuration, a resumable step journal and a permanent close.
 - `starter:install`, `starter:backup` and `starter:restore` commands; portable, optionally AES-encrypted backups verified by record counts.
 - Release packaging script and lean CI for PHP 8.3 with MySQL 8.4 and PHP 8.4 with MariaDB 10.11.
+- Browser pass for check S-T08 in GitHub Actions: headless Chrome at 360 px with long names, keyboard only, plus screenshots at 360 px and 1280 px.
+
+### Fixed
+
+- A field with help text kept only its error message for screen readers; it now announces both.
+- A wrong current password in the change-password form also showed beside the profile form's password field; each form now keeps its own errors.
 
 ### Known limitations
 
 - English only. The workspace locale is stored for later use.
 - No avatar upload yet; image re-encoding is left to apps that need images.
 - The upgrade check (S-T10) has no earlier release to upgrade from.
+- The keyboard pass is scripted in headless Chrome; it has not been tried with a screen reader or on a real phone.

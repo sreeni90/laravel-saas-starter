@@ -17,6 +17,16 @@ Status: **0.1.0, released 2026-12-22** ([release page](https://github.com/sreeni
 - **Backups:** `starter:backup` and `starter:restore` produce and verify portable, optionally encrypted ZIPs without `mysqldump`.
 - **Interface:** Blade, Livewire and Tailwind; mobile menu, dark theme, keyboard-friendly forms with labelled fields.
 
+## Screenshots
+
+At 360 px, from the keyboard-only browser pass (more, and 1280 px versions, in [docs/screenshots](docs/screenshots/README.md)):
+
+<p>
+<img src="docs/screenshots/workspace-overview-360.png" alt="Workspace overview at 360 px with a long workspace name" width="200">
+<img src="docs/screenshots/settings-360.png" alt="Workspace settings at 360 px" width="200">
+<img src="docs/screenshots/sign-in-error-360.png" alt="Sign-in error at 360 px" width="200">
+</p>
+
 ## Requirements
 
 | Component | Supported targets |
