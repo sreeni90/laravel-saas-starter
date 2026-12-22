@@ -69,4 +69,21 @@ class ProfileTest extends TestCase
         $this->assertStringNotContainsString('id="field-current_password-error"', $html);
         $this->assertSame(1, substr_count($html, 'role="alert"'));
     }
+
+    public function test_only_the_form_that_was_sent_is_refilled_with_its_input(): void
+    {
+        $user = User::factory()->create(['name' => 'Saved Name']);
+
+        // The details form was sent: it keeps the typed input.
+        $html = $this->actingAs($user)->from('/profile')->followingRedirects()
+            ->put('/profile', ['name' => 'Typed Name', 'email' => 'not-an-email', 'timezone' => 'UTC', 'theme' => 'system'])
+            ->getContent();
+        $this->assertMatchesRegularExpression('/id="field-name"[^>]*value="Typed Name"/s', $html);
+
+        // The password form was sent: the details form shows the saved values, not the sent input.
+        $html = $this->from('/profile')->followingRedirects()
+            ->put('/profile/password', ['name' => 'Typed Name', 'current_password' => 'wrong', 'password' => 'another-long-pass-1', 'password_confirmation' => 'another-long-pass-1'])
+            ->getContent();
+        $this->assertMatchesRegularExpression('/id="field-name"[^>]*value="Saved Name"/s', $html);
+    }
 }

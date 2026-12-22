@@ -22,6 +22,7 @@ All notable changes are listed here by version. The starter version is in `START
 
 - A field with help text kept only its error message for screen readers; it now announces both.
 - A wrong current password in the change-password form also showed beside the profile form's password field; each form now keeps its own errors.
+- When one form on a page with several forms failed, every field with the same name was refilled with the sent text. Only the form that was sent is refilled now.
 
 ### Known limitations
 
