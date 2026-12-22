@@ -4,7 +4,7 @@ A shared, self-hosted starting point for small Laravel SaaS applications. It pro
 
 Ten independent applications are planned on top of it (LinkBio, ShortLink, FormKit, FeedBoard, DocSpace, TaskFlow, ClientDesk, InvoiceKit, SupportDesk and BookSlot). Each is generated from this starter as its own repository.
 
-Status: **0.1.0, not yet released.** Names and the support matrix are provisional until the release checks pass on real hosts.
+Status: **0.1.0, released 2026-12-22** ([release page](https://github.com/sreeni90/laravel-saas-starter/releases/tag/v0.1.0)). Names and the support matrix are provisional until the release checks pass on real hosts.
 
 ## What you get
 
